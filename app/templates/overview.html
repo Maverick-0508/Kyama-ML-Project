@@ -1,0 +1,171 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "overview" %}
+
+{% block title %}Overview{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_sub %}Kenya Financial Inclusion · 6,068 households{% endblock %}
+
+{% block content %}
+
+<!-- KPI Row -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+  <div class="card">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Dataset</div>
+    <div class="stat-num text-4xl text-forest">6,068</div>
+    <div class="text-xs text-muted mt-1">Surveyed households</div>
+    <div class="chip chip-green mt-3">Kenya · FinAccess</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Banked Rate</div>
+    <div class="stat-num text-4xl text-teal">25.6%</div>
+    <div class="text-xs text-muted mt-1">Have formal bank account</div>
+    <div class="chip chip-amber mt-3">↑ Urban 2× Rural</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">ROC-AUC</div>
+    <div class="stat-num text-4xl text-forest">0.780</div>
+    <div class="text-xs text-muted mt-1">Random Forest classifier</div>
+    <div class="chip chip-green mt-3">Stable discrimination</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Worker Segments</div>
+    <div class="stat-num text-4xl text-teal">3</div>
+    <div class="text-xs text-muted mt-1">K-Means clusters (k=3)</div>
+    <div class="chip chip-muted mt-3">Silhouette 0.42</div>
+  </div>
+</div>
+
+<!-- Bento Grid -->
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- Bank Account Distribution — donut chart (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Account Distribution</div>
+    <div class="font-display font-bold text-forest text-base mb-3">Banked vs Unbanked</div>
+    <div class="flex-1 flex items-center justify-center" style="min-height:180px;">
+      <canvas id="donutChart" style="max-height:180px;"></canvas>
+    </div>
+    <div class="flex gap-4 mt-3 justify-center text-xs text-muted">
+      <span class="flex items-center gap-1"><span style="width:10px;height:10px;border-radius:2px;background:#026b56;display:inline-block"></span>Has Account (25.6%)</span>
+      <span class="flex items-center gap-1"><span style="width:10px;height:10px;border-radius:2px;background:#dae5dc;display:inline-block"></span>No Account (74.4%)</span>
+    </div>
+  </div>
+
+  <!-- Urban vs Rural bar chart (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Geography Gap</div>
+    <div class="font-display font-bold text-forest text-base mb-3">Urban vs Rural Banked %</div>
+    <div class="flex-1 flex items-center justify-center" style="min-height:180px;">
+      <canvas id="geoBar" style="max-height:180px;"></canvas>
+    </div>
+  </div>
+
+  <!-- Feature importance horizontal bar (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Feature Importance</div>
+    <div class="font-display font-bold text-forest text-base mb-3">Top Predictors</div>
+    <div class="flex-1 flex items-center justify-center" style="min-height:180px;">
+      <canvas id="featBar" style="max-height:180px;"></canvas>
+    </div>
+  </div>
+
+  <!-- Cluster sizes — dark card (6 cols) -->
+  <div class="card-dark col-span-12 md:col-span-6 flex flex-col gap-3">
+    <div class="text-xs font-semibold text-mint/60 uppercase tracking-wider">Worker Segments</div>
+    <div class="font-display font-bold text-white text-base mb-1">K-Means Cluster Breakdown</div>
+
+    <div class="flex flex-col gap-3">
+      <!-- Seg 0 -->
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-mint font-semibold">Segment 0 · Older Rural Farming</span>
+          <span class="text-white font-bold">38.2%</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:4px;height:6px;">
+          <div style="width:38.2%;background:#a9cfbc;border-radius:4px;height:6px;"></div>
+        </div>
+        <div class="flex gap-4 mt-1 text-[11px] text-mint/50">
+          <span>Avg age 51.4</span><span>HH size 5.8</span><span class="text-mint/80">18.6% banked</span>
+        </div>
+      </div>
+      <!-- Seg 1 -->
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-mint font-semibold">Segment 1 · Youth Urban Informal</span>
+          <span class="text-white font-bold">34.5%</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:4px;height:6px;">
+          <div style="width:34.5%;background:#ffb958;border-radius:4px;height:6px;"></div>
+        </div>
+        <div class="flex gap-4 mt-1 text-[11px] text-mint/50">
+          <span>Avg age 29.1</span><span>HH size 2.6</span><span class="text-mint/80">39.4% banked</span>
+        </div>
+      </div>
+      <!-- Seg 2 -->
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-mint font-semibold">Segment 2 · Young Rural Families</span>
+          <span class="text-white font-bold">27.3%</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);border-radius:4px;height:6px;">
+          <div style="width:27.3%;background:#9cf0d4;border-radius:4px;height:6px;"></div>
+        </div>
+        <div class="flex gap-4 mt-1 text-[11px] text-mint/50">
+          <span>Avg age 33.7</span><span>HH size 4.9</span><span class="text-mint/80">14.1% banked</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model quick stats (3 cols) -->
+  <div class="card col-span-6 md:col-span-3 flex flex-col justify-between">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Accuracy</div>
+    <div class="stat-num text-5xl text-forest mt-2">78%</div>
+    <div class="text-xs text-muted">Baseline RF · test set</div>
+    <div class="chip chip-green mt-3">n_estimators=100</div>
+  </div>
+
+  <div class="card col-span-6 md:col-span-3 flex flex-col justify-between">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Gender Gap</div>
+    <div class="stat-num text-5xl text-amber mt-2">13pp</div>
+    <div class="text-xs text-muted">Male 54.4% vs Female 41.4%</div>
+    <div class="chip chip-amber mt-3">Fairness concern</div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Donut
+new Chart(document.getElementById('donutChart'), {
+  type:'doughnut',
+  data:{ labels:['Has Account','No Account'], datasets:[{ data:[25.6,74.4], backgroundColor:['#026b56','#dae5dc'], borderWidth:0, hoverOffset:4 }] },
+  options:{ cutout:'72%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+'%'}} } }
+});
+
+// Geo bar
+new Chart(document.getElementById('geoBar'), {
+  type:'bar',
+  data:{
+    labels:['Urban','Rural'],
+    datasets:[{ label:'Banked %', data:[39.4,19.2], backgroundColor:['#026b56','#a9cfbc'], borderRadius:6, borderSkipped:false }]
+  },
+  options:{ indexAxis:'y', plugins:{legend:{display:false}}, scales:{ x:{max:60,grid:{color:'#f0f0f0'},ticks:{callback:v=>v+'%'}}, y:{grid:{display:false}} } }
+});
+
+// Feature importance
+new Chart(document.getElementById('featBar'), {
+  type:'bar',
+  data:{
+    labels:['Age','Education','HH Size','Job Type','Cluster','Marital','Phone'],
+    datasets:[{ data:[31.7,13.7,13.4,12.5,7.8,5.6,5.5], backgroundColor:'#026b56', borderRadius:4 }]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{ x:{grid:{color:'#f0f0f0'},ticks:{callback:v=>v+'%'}}, y:{grid:{display:false},ticks:{font:{size:11}}} }
+  }
+});
+</script>
+{% endblock %}

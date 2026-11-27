@@ -1,0 +1,318 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "prediction-demo" %}
+
+{% block title %}Prediction Demo{% endblock %}
+{% block page_title %}Live Prediction Demo{% endblock %}
+{% block page_sub %}Run real model inference on custom inputs{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- Input panel (4 cols) -->
+  <div class="col-span-12 md:col-span-4 flex flex-col gap-4">
+
+    <!-- Persona presets -->
+    <div class="card">
+      <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Quick Personas</div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="loadPreset('trader')" class="preset-btn rounded-xl p-2 text-center transition-all border border-border hover:border-teal" style="background:#f1fcf3;" data-preset="trader">
+          <div class="text-lg mb-0.5">🛒</div>
+          <div class="text-[10px] font-semibold text-forest">Market<br/>Trader</div>
+        </button>
+        <button onclick="loadPreset('farmer')" class="preset-btn rounded-xl p-2 text-center transition-all border border-border hover:border-teal" style="background:#f1fcf3;" data-preset="farmer">
+          <div class="text-lg mb-0.5">🌾</div>
+          <div class="text-[10px] font-semibold text-forest">Smallholder<br/>Farmer</div>
+        </button>
+        <button onclick="loadPreset('boda')" class="preset-btn rounded-xl p-2 text-center transition-all border border-border hover:border-teal" style="background:#f1fcf3;" data-preset="boda">
+          <div class="text-lg mb-0.5">🏍️</div>
+          <div class="text-[10px] font-semibold text-forest">Boda<br/>Courier</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="card flex flex-col gap-4">
+      <div class="text-xs font-semibold text-muted uppercase tracking-wider">Model Inputs</div>
+
+      <!-- Age -->
+      <div>
+        <div class="flex justify-between text-xs font-medium mb-1">
+          <span class="text-muted">Age</span>
+          <span class="text-teal font-bold" id="ageVal">34</span>
+        </div>
+        <input type="range" id="ageInput" min="18" max="80" value="34"
+          class="w-full accent-teal cursor-pointer"
+          oninput="document.getElementById('ageVal').textContent=this.value"/>
+        <div class="flex justify-between text-[10px] text-muted mt-0.5"><span>18</span><span>80</span></div>
+      </div>
+
+      <!-- Household size -->
+      <div>
+        <div class="flex justify-between text-xs font-medium mb-1">
+          <span class="text-muted">Household Size</span>
+          <span class="text-teal font-bold" id="hhVal">4</span>
+        </div>
+        <input type="range" id="hhInput" min="1" max="12" value="4"
+          class="w-full accent-teal cursor-pointer"
+          oninput="document.getElementById('hhVal').textContent=this.value"/>
+        <div class="flex justify-between text-[10px] text-muted mt-0.5"><span>1</span><span>12+</span></div>
+      </div>
+
+      <!-- Education -->
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Education</label>
+        <select id="eduInput" class="w-full text-sm border border-border rounded-xl px-3 py-2 bg-cream focus:outline-none focus:border-teal">
+          <option value="none">No formal education</option>
+          <option value="primary">Primary</option>
+          <option value="secondary" selected>Secondary</option>
+          <option value="tertiary">Vocational / Tertiary</option>
+        </select>
+      </div>
+
+      <!-- Job -->
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Employment</label>
+        <select id="jobInput" class="w-full text-sm border border-border rounded-xl px-3 py-2 bg-cream focus:outline-none focus:border-teal">
+          <option value="trade" selected>Informal Trade</option>
+          <option value="agriculture">Agriculture</option>
+          <option value="fishery">Fishery</option>
+          <option value="casual">Casual Labour</option>
+          <option value="transport">Transport / Boda</option>
+        </select>
+      </div>
+
+      <!-- Location -->
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Location</label>
+        <div class="grid grid-cols-3 gap-1" id="geoGroup">
+          <button onclick="setGeo('rural',this)"    class="geo-btn rounded-lg py-1.5 text-xs border border-border text-muted hover:border-teal transition-all">Rural</button>
+          <button onclick="setGeo('periurban',this)" class="geo-btn rounded-lg py-1.5 text-xs border border-teal bg-teal text-white transition-all">Peri-Urban</button>
+          <button onclick="setGeo('urban',this)"    class="geo-btn rounded-lg py-1.5 text-xs border border-border text-muted hover:border-teal transition-all">Urban</button>
+        </div>
+      </div>
+
+      <!-- Cellphone -->
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Cellphone Access</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setCell('yes',this)" class="cell-btn rounded-lg py-1.5 text-xs border border-teal bg-teal text-white transition-all">Yes</button>
+          <button onclick="setCell('no',this)"  class="cell-btn rounded-lg py-1.5 text-xs border border-border text-muted hover:border-teal transition-all">No</button>
+        </div>
+      </div>
+
+      <button id="predictBtn" onclick="runPrediction()"
+        class="w-full py-3 rounded-xl font-display font-bold text-sm text-white transition-all"
+        style="background:#002217;">
+        Run Prediction →
+      </button>
+    </div>
+  </div>
+
+  <!-- Output panel (8 cols) -->
+  <div class="col-span-12 md:col-span-8 flex flex-col gap-4">
+
+    <!-- Main result card -->
+    <div class="card-dark flex flex-col gap-4" id="resultCard">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-semibold text-mint/60 uppercase tracking-wider">Model Output</div>
+        <span id="resultBadge" class="chip chip-muted">Awaiting input</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6 items-center">
+        <!-- Gauge -->
+        <div class="flex flex-col items-center">
+          <div class="relative" style="width:120px;height:120px;">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/>
+              <circle id="gaugeArc" cx="60" cy="60" r="48" fill="none" stroke="#026b56" stroke-width="10"
+                stroke-dasharray="301.6" stroke-dashoffset="301.6"
+                stroke-linecap="round" transform="rotate(-90 60 60)"
+                style="transition:stroke-dashoffset .7s ease,stroke .4s ease;"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <div id="probNum" class="font-display font-bold text-white text-2xl">—</div>
+              <div class="text-[10px] text-mint/60">probability</div>
+            </div>
+          </div>
+          <div id="classLabel" class="text-xs text-mint/60 mt-2">—</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="col-span-2 flex flex-col gap-3">
+          <div>
+            <div class="text-[10px] text-mint/50 uppercase tracking-wider mb-1">Prediction</div>
+            <div id="predLabel" class="font-display font-bold text-white text-xl">—</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-mint/50 uppercase tracking-wider mb-1">95% Confidence Interval</div>
+            <div id="ciLabel" class="font-mono text-mint text-sm">—</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-mint/50 uppercase tracking-wider mb-1">Worker Cluster</div>
+            <div id="clusterLabel" class="text-mint text-sm">—</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-mint/50 uppercase tracking-wider mb-1">Top Driver</div>
+            <div id="topDriver" class="text-amber font-semibold text-sm">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature importance chart -->
+    <div class="card">
+      <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Attribution</div>
+      <div class="font-display font-bold text-forest text-base mb-3">Feature Contributions (SHAP-style)</div>
+      <canvas id="shapChart" style="max-height:180px;"></canvas>
+    </div>
+
+    <!-- Comparison to population -->
+    <div class="card">
+      <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Context</div>
+      <div class="font-display font-bold text-forest text-base mb-3">vs. Population Baselines</div>
+      <canvas id="contextChart" style="max-height:140px;"></canvas>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var currentGeo  = 'periurban';
+var currentCell = 'yes';
+
+function setGeo(val, btn) {
+  currentGeo = val;
+  document.querySelectorAll('.geo-btn').forEach(b => {
+    b.className = 'geo-btn rounded-lg py-1.5 text-xs border border-border text-muted hover:border-teal transition-all';
+  });
+  btn.className = 'geo-btn rounded-lg py-1.5 text-xs border border-teal bg-teal text-white transition-all';
+}
+
+function setCell(val, btn) {
+  currentCell = val;
+  document.querySelectorAll('.cell-btn').forEach(b => {
+    b.className = 'cell-btn rounded-lg py-1.5 text-xs border border-border text-muted hover:border-teal transition-all';
+  });
+  btn.className = 'cell-btn rounded-lg py-1.5 text-xs border border-teal bg-teal text-white transition-all';
+}
+
+function loadPreset(p) {
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.style.borderColor = '#dae5dc'; b.style.background = '#f1fcf3';
+  });
+  document.querySelector('[data-preset="'+p+'"]').style.borderColor = '#026b56';
+  document.querySelector('[data-preset="'+p+'"]').style.background = '#ebf6ed';
+
+  if (p === 'trader')  { document.getElementById('ageInput').value=34;  document.getElementById('ageVal').textContent=34;  document.getElementById('hhInput').value=4; document.getElementById('hhVal').textContent=4; document.getElementById('eduInput').value='secondary'; document.getElementById('jobInput').value='trade'; setGeo('periurban', document.querySelectorAll('.geo-btn')[1]); }
+  if (p === 'farmer')  { document.getElementById('ageInput').value=48;  document.getElementById('ageVal').textContent=48;  document.getElementById('hhInput').value=6; document.getElementById('hhVal').textContent=6; document.getElementById('eduInput').value='primary';   document.getElementById('jobInput').value='agriculture'; setGeo('rural', document.querySelectorAll('.geo-btn')[0]); }
+  if (p === 'boda')    { document.getElementById('ageInput').value=23;  document.getElementById('ageVal').textContent=23;  document.getElementById('hhInput').value=1; document.getElementById('hhVal').textContent=1; document.getElementById('eduInput').value='tertiary';  document.getElementById('jobInput').value='transport'; setGeo('urban', document.querySelectorAll('.geo-btn')[2]); }
+  runPrediction();
+}
+
+// SHAP chart instance (so we can update it)
+var shapChart = new Chart(document.getElementById('shapChart'), {
+  type:'bar',
+  data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4 }] },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'#f5f5f5'},ticks:{callback:v=>(v>0?'+':'')+v+'%'}},
+      y:{grid:{display:false},ticks:{font:{size:11}}}
+    }
+  }
+});
+
+var ctxChart = new Chart(document.getElementById('contextChart'), {
+  type:'bar',
+  data:{
+    labels:['Population avg','Rural avg','Urban avg','This prediction'],
+    datasets:[{ data:[25.6,19.2,39.4,null], backgroundColor:['#dae5dc','#dae5dc','#dae5dc','#002217'], borderRadius:6 }]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false}},
+      y:{max:100,ticks:{callback:v=>v+'%'},grid:{color:'#f5f5f5'}}
+    }
+  }
+});
+
+function runPrediction() {
+  var btn = document.getElementById('predictBtn');
+  btn.textContent = 'Running…';
+  btn.disabled = true;
+
+  var payload = {
+    age:            parseInt(document.getElementById('ageInput').value),
+    household_size: parseInt(document.getElementById('hhInput').value),
+    education:      document.getElementById('eduInput').value,
+    employment:     document.getElementById('jobInput').value,
+    geo:            currentGeo,
+    cellphone:      currentCell,
+    gender:         'female',
+    momo:           'mid'
+  };
+
+  fetch('/predict', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.textContent = 'Run Prediction →';
+    btn.disabled = false;
+    if (data.error) { alert(data.error); return; }
+
+    var p = Math.round(data.probability);
+
+    // Gauge
+    var circ = 301.6;
+    document.getElementById('gaugeArc').style.strokeDashoffset = circ - (circ * p / 100);
+    document.getElementById('gaugeArc').style.stroke = p >= 50 ? '#026b56' : '#ffb958';
+    document.getElementById('probNum').textContent = p + '%';
+
+    // Labels
+    var isIncluded = data.prediction === 1;
+    document.getElementById('classLabel').textContent = isIncluded ? 'Included' : 'Excluded';
+    document.getElementById('predLabel').textContent  = data.label;
+    document.getElementById('ciLabel').textContent    = '[' + data.ci_low + '% — ' + data.ci_high + '%]';
+    document.getElementById('topDriver').textContent  = data.top_features && data.top_features.length ? data.top_features[0].name : '—';
+
+    var clusterNames = {0:'Segment 0 — Older Rural Farming', 1:'Segment 1 — Youth Urban Informal', 2:'Segment 2 — Young Rural Families'};
+    document.getElementById('clusterLabel').textContent = clusterNames[data.cluster_id] || '—';
+
+    var badge = document.getElementById('resultBadge');
+    badge.textContent = isIncluded ? 'Has Bank Account' : 'No Bank Account';
+    badge.className   = isIncluded ? 'chip chip-green' : 'chip chip-amber';
+
+    // SHAP chart
+    if (data.top_features && data.top_features.length) {
+      var baseline = 44;
+      var spread   = p - baseline;
+      var total    = data.top_features.reduce((s,f) => s+f.importance, 0);
+      var labels   = data.top_features.map(f => f.name);
+      var effects  = data.top_features.map(f => Math.round((f.importance / total) * spread));
+      var colours  = effects.map(e => e >= 0 ? '#026b56' : '#ffb958');
+      shapChart.data.labels = labels;
+      shapChart.data.datasets[0].data = effects;
+      shapChart.data.datasets[0].backgroundColor = colours;
+      shapChart.update();
+    }
+
+    // Context chart — update "this prediction" bar
+    ctxChart.data.datasets[0].data[3] = p;
+    ctxChart.update();
+  })
+  .catch(err => {
+    btn.textContent = 'Run Prediction →';
+    btn.disabled = false;
+    alert('Could not reach Flask. Run: python app/app.py');
+  });
+}
+</script>
+{% endblock %}

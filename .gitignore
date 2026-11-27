@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Model artefacts (large binary files — regenerate with train_model.py)
+app/model/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.txt.bak
+train_output.txt
+train_error.txt
+check_output.txt
+check_error.txt
+check_model.py

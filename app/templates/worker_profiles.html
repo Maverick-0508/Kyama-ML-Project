@@ -1,0 +1,145 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "worker-profiles" %}
+
+{% block title %}Worker Profiles{% endblock %}
+{% block page_title %}Worker Profiles{% endblock %}
+{% block page_sub %}K-Means Cluster Analysis · 3 Segments{% endblock %}
+
+{% block content %}
+
+<!-- 3 segment cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+
+  <!-- Seg 0 -->
+  <div class="card-dark flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <span class="chip chip-muted text-[10px]" style="background:rgba(169,207,188,.15);color:#a9cfbc;">Segment 0</span>
+      <span class="text-2xl font-display font-bold text-white">38.2%</span>
+    </div>
+    <div class="font-display font-bold text-white text-lg leading-tight">Older Rural<br/>Farming</div>
+    <div style="height:1px;background:rgba(255,255,255,0.08)"></div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div><div class="text-xl font-bold text-mint">51.4</div><div class="text-[10px] text-mint/50 mt-0.5">Avg Age</div></div>
+      <div><div class="text-xl font-bold text-mint">5.8</div><div class="text-[10px] text-mint/50 mt-0.5">HH Size</div></div>
+      <div><div class="text-xl font-bold text-amber">18.6%</div><div class="text-[10px] text-mint/50 mt-0.5">Banked</div></div>
+    </div>
+    <div style="min-height:100px;"><canvas id="seg0Radar"></canvas></div>
+  </div>
+
+  <!-- Seg 1 -->
+  <div class="card-teal flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <span class="chip text-[10px]" style="background:rgba(255,255,255,.15);color:#fff;">Segment 1</span>
+      <span class="text-2xl font-display font-bold text-white">34.5%</span>
+    </div>
+    <div class="font-display font-bold text-white text-lg leading-tight">Youth Urban<br/>Informal</div>
+    <div style="height:1px;background:rgba(255,255,255,0.15)"></div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div><div class="text-xl font-bold text-white">29.1</div><div class="text-[10px] text-white/50 mt-0.5">Avg Age</div></div>
+      <div><div class="text-xl font-bold text-white">2.6</div><div class="text-[10px] text-white/50 mt-0.5">HH Size</div></div>
+      <div><div class="text-xl font-bold text-amber">39.4%</div><div class="text-[10px] text-white/50 mt-0.5">Banked</div></div>
+    </div>
+    <div style="min-height:100px;"><canvas id="seg1Radar"></canvas></div>
+  </div>
+
+  <!-- Seg 2 -->
+  <div class="card flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <span class="chip chip-muted text-[10px]">Segment 2</span>
+      <span class="text-2xl font-display font-bold text-forest">27.3%</span>
+    </div>
+    <div class="font-display font-bold text-forest text-lg leading-tight">Young Rural<br/>Families</div>
+    <div style="height:1px;background:#dae5dc"></div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div><div class="text-xl font-bold text-forest">33.7</div><div class="text-[10px] text-muted mt-0.5">Avg Age</div></div>
+      <div><div class="text-xl font-bold text-forest">4.9</div><div class="text-[10px] text-muted mt-0.5">HH Size</div></div>
+      <div><div class="text-xl font-bold text-teal">14.1%</div><div class="text-[10px] text-muted mt-0.5">Banked</div></div>
+    </div>
+    <div style="min-height:100px;"><canvas id="seg2Radar"></canvas></div>
+  </div>
+</div>
+
+<!-- Bento row 2 -->
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- Comparative bar chart (8 cols) -->
+  <div class="card col-span-12 md:col-span-8">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Comparison</div>
+    <div class="font-display font-bold text-forest text-base mb-4">Segment Feature Profiles</div>
+    <canvas id="compareBar" style="max-height:220px;"></canvas>
+  </div>
+
+  <!-- Banked rate by segment (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Bank Access</div>
+    <div class="font-display font-bold text-forest text-base mb-4">% Banked by Segment</div>
+    <canvas id="bankedBar" style="max-height:220px;"></canvas>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const radarOpts = (color) => ({
+  type:'radar',
+  options:{
+    scales:{ r:{ min:0, max:100, ticks:{display:false}, grid:{color:'rgba(255,255,255,.1)'}, pointLabels:{color:'rgba(255,255,255,.5)',font:{size:9}} } },
+    plugins:{legend:{display:false}},
+    elements:{line:{borderWidth:2}}
+  },
+  data:{
+    labels:['Age','HH Size','Banked','Education','Urban'],
+    datasets:[{ data:[null,null,null,null,null], borderColor:color, backgroundColor:color+'33', pointBackgroundColor:color }]
+  }
+});
+
+// Radar charts (illustrative normalised 0-100)
+const r0 = radarOpts('#a9cfbc');
+r0.data.datasets[0].data = [85,75,19,30,10];
+new Chart(document.getElementById('seg0Radar'), r0);
+
+const r1 = radarOpts('#ffffff');
+r1.data.datasets[0].data = [42,22,39,65,80];
+r1.options.scales.r.pointLabels.color = 'rgba(255,255,255,.7)';
+r1.options.scales.r.grid.color = 'rgba(255,255,255,.2)';
+new Chart(document.getElementById('seg1Radar'), r1);
+
+const r2 = radarOpts('#026b56');
+r2.data.datasets[0].data = [52,60,14,45,15];
+r2.options.scales.r.grid.color = '#dae5dc';
+r2.options.scales.r.pointLabels.color = '#414844';
+new Chart(document.getElementById('seg2Radar'), r2);
+
+// Comparative grouped bar
+new Chart(document.getElementById('compareBar'), {
+  type:'bar',
+  data:{
+    labels:['Avg Age','HH Size (×5)','Banked %','Educ. Index','Urban %'],
+    datasets:[
+      { label:'Seg 0 · Rural Farming', data:[51,29,18.6,30,10], backgroundColor:'#002217', borderRadius:4 },
+      { label:'Seg 1 · Urban Youth',   data:[29,13,39.4,65,80], backgroundColor:'#026b56', borderRadius:4 },
+      { label:'Seg 2 · Rural Family',  data:[34,24,14.1,45,15], backgroundColor:'#a9cfbc', borderRadius:4 },
+    ]
+  },
+  options:{
+    plugins:{ legend:{ labels:{ font:{size:11}, boxWidth:12 } } },
+    scales:{ x:{grid:{display:false}}, y:{grid:{color:'#f0f0f0'}} }
+  }
+});
+
+// Banked by segment
+new Chart(document.getElementById('bankedBar'), {
+  type:'bar',
+  data:{
+    labels:['Seg 0','Seg 1','Seg 2'],
+    datasets:[{ data:[18.6,39.4,14.1], backgroundColor:['#002217','#026b56','#a9cfbc'], borderRadius:8 }]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{ x:{max:50,ticks:{callback:v=>v+'%'},grid:{color:'#f0f0f0'}}, y:{grid:{display:false}} }
+  }
+});
+</script>
+{% endblock %}

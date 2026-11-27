@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KYAMA · {% block title %}Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest:  '#002217',
+            teal:    '#026b56',
+            mint:    '#a9cfbc',
+            amber:   '#ffb958',
+            cream:   '#f1fcf3',
+            card:    '#ffffff',
+            muted:   '#414844',
+            border:  '#dae5dc',
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f1fcf3; }
+    .bento { display: grid; gap: 1rem; }
+    .card  { background:#fff; border-radius:16px; border:1px solid #dae5dc; padding:1.25rem; }
+    .card-dark { background:#002217; border-radius:16px; padding:1.25rem; }
+    .card-teal { background:#026b56; border-radius:16px; padding:1.25rem; }
+    .stat-num  { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; line-height:1; }
+    .chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; letter-spacing:.03em; }
+    .chip-green  { background:#9cf0d4; color:#005140; }
+    .chip-amber  { background:#ffddb6; color:#643f00; }
+    .chip-muted  { background:#e5f1e7; color:#414844; }
+    nav a.active { background:#002217; color:#fff !important; }
+    /* Sidebar */
+    #sidebar { width:220px; min-width:220px; }
+    .main-wrap { margin-left:220px; }
+    @media(max-width:768px){ #sidebar{display:none} .main-wrap{margin-left:0} }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="fixed top-0 left-0 h-full flex flex-col z-50" style="background:#002217;width:220px;">
+  <!-- Logo -->
+  <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
+    <div style="width:34px;height:34px;border-radius:8px;background:#026b56;display:flex;align-items:center;justify-content:center;">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M4 3v14" stroke="#a9cfbc" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M4 10l8-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M4 10l8 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="15" cy="10" r="2.5" fill="#ffb958"/>
+      </svg>
+    </div>
+    <div>
+      <div class="text-white font-display font-bold text-sm leading-none">KYAMA</div>
+      <div class="text-mint/60 text-[10px] font-medium mt-0.5 tracking-wider uppercase">Analytics</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 px-3 py-4 flex flex-col gap-1">
+    <a href="/"                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='overview' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 3a1 1 0 011 1v3.586l2.707 2.707a1 1 0 01-1.414 1.414l-3-3A1 1 0 019 10V6a1 1 0 011-1z" clip-rule="evenodd" fill-rule="evenodd"/></svg>
+      Overview
+    </a>
+    <a href="/worker-profiles"  class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='worker-profiles' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+      Worker Profiles
+    </a>
+    <a href="/model-performance" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='model-performance' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" clip-rule="evenodd"/></svg>
+      Model Performance
+    </a>
+    <a href="/fairness"         class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='fairness' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 14a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 5.677V17h2a1 1 0 110 2H7a1 1 0 110-2h2V5.677L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+      Fairness
+    </a>
+    <a href="/prediction-demo"  class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='prediction-demo' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M13 7H7v6l4-2 2 2V7z"/><path fill-rule="evenodd" d="M7 2a1 1 0 012 0v1h2V2a1 1 0 112 0v1h2a2 2 0 012 2v2h1a1 1 0 110 2h-1v2h1a1 1 0 110 2h-1v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2H2a1 1 0 110-2h1v-2H2a1 1 0 010-2h1V5a2 2 0 012-2h2V2zM5 5h10v10H5V5z" clip-rule="evenodd"/></svg>
+      Prediction Demo
+    </a>
+    <a href="/about"            class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-mint/70 hover:text-white hover:bg-white/10 transition-all text-sm font-medium {% if active=='about' %}active{% endif %}">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+      About
+    </a>
+  </nav>
+
+  <!-- Footer chip -->
+  <div class="px-4 py-4 border-t border-white/10">
+    <div class="text-[10px] text-mint/50 font-medium">FinAccess Kenya · N=6,068</div>
+    <div class="text-[10px] text-mint/30 mt-0.5">Research demo only</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main-wrap min-h-screen">
+  <!-- Topbar -->
+  <header class="sticky top-0 z-40 flex items-center justify-between px-6 py-3 border-b border-border bg-cream/90 backdrop-blur">
+    <div>
+      <div class="font-display font-bold text-forest text-sm">{% block page_title %}KYAMA{% endblock %}</div>
+      <div class="text-muted text-xs">{% block page_sub %}Kenya Financial Inclusion · ML Dashboard{% endblock %}</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="chip chip-amber">Research Demo</span>
+      <div style="width:32px;height:32px;border-radius:50%;background:#002217;display:flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" fill="#a9cfbc" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="p-6">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

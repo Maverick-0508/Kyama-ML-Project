@@ -1,0 +1,152 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "model-performance" %}
+
+{% block title %}Model Performance{% endblock %}
+{% block page_title %}Model Performance{% endblock %}
+{% block page_sub %}Random Forest · Stratified 5-Fold CV · N=6,068{% endblock %}
+
+{% block content %}
+
+<!-- KPI Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+  <div class="card-dark flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-mint/60 uppercase tracking-wider">ROC-AUC</div>
+    <div class="stat-num text-5xl text-white">0.780</div>
+    <div class="chip chip-green" style="width:fit-content;">Baseline RF</div>
+  </div>
+  <div class="card-dark flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-mint/60 uppercase tracking-wider">ROC-AUC (SMOTE)</div>
+    <div class="stat-num text-5xl text-amber">0.778</div>
+    <div class="chip chip-amber" style="width:fit-content;">Balanced</div>
+  </div>
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Accuracy</div>
+    <div class="stat-num text-5xl text-forest">78%</div>
+    <div class="chip chip-green" style="width:fit-content;">Test set</div>
+  </div>
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Has Account F1</div>
+    <div class="stat-num text-5xl text-teal">0.52</div>
+    <div class="chip chip-amber" style="width:fit-content;">Class imbalance</div>
+  </div>
+</div>
+
+<!-- Bento Grid -->
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- ROC curve (5 cols) -->
+  <div class="card col-span-12 md:col-span-5 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Discrimination</div>
+    <div class="font-display font-bold text-forest text-base mb-3">ROC Curve (Illustrative)</div>
+    <canvas id="rocChart" style="max-height:220px;"></canvas>
+  </div>
+
+  <!-- Precision/Recall (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Classification Report</div>
+    <div class="font-display font-bold text-forest text-base mb-3">Precision · Recall · F1</div>
+    <canvas id="prBar" style="max-height:220px;"></canvas>
+  </div>
+
+  <!-- Confusion matrix text (3 cols) -->
+  <div class="card col-span-12 md:col-span-3 flex flex-col gap-3">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Confusion Matrix</div>
+    <div class="font-display font-bold text-forest text-sm">Baseline RF</div>
+    <div class="grid grid-cols-2 gap-2 mt-1">
+      <div class="rounded-xl p-3 text-center" style="background:#026b56;">
+        <div class="text-2xl font-bold text-white">790</div>
+        <div class="text-[10px] text-white/70 mt-0.5">True Neg.</div>
+      </div>
+      <div class="rounded-xl p-3 text-center" style="background:#dae5dc;">
+        <div class="text-2xl font-bold text-forest">120</div>
+        <div class="text-[10px] text-muted mt-0.5">False Pos.</div>
+      </div>
+      <div class="rounded-xl p-3 text-center" style="background:#dae5dc;">
+        <div class="text-2xl font-bold text-forest">154</div>
+        <div class="text-[10px] text-muted mt-0.5">False Neg.</div>
+      </div>
+      <div class="rounded-xl p-3 text-center" style="background:#002217;">
+        <div class="text-2xl font-bold text-white">150</div>
+        <div class="text-[10px] text-mint/70 mt-0.5">True Pos.</div>
+      </div>
+    </div>
+    <div class="text-[10px] text-muted">n_test = 1,214</div>
+  </div>
+
+  <!-- Baseline vs SMOTE comparison (8 cols) -->
+  <div class="card col-span-12 md:col-span-8">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Before vs After</div>
+    <div class="font-display font-bold text-forest text-base mb-4">Baseline vs SMOTE Resampling</div>
+    <canvas id="smoteBar" style="max-height:200px;"></canvas>
+  </div>
+
+  <!-- SMOTE summary (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col gap-3 justify-between">
+    <div>
+      <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">SMOTE Effect</div>
+      <div class="font-display font-bold text-forest text-sm mb-3">Training Size Change</div>
+      <div class="flex items-end gap-3">
+        <div>
+          <div class="text-3xl font-bold text-teal">4,854</div>
+          <div class="text-[11px] text-muted">Original</div>
+        </div>
+        <div class="text-muted text-xl mb-1">→</div>
+        <div>
+          <div class="text-3xl font-bold text-forest">7,274</div>
+          <div class="text-[11px] text-muted">Balanced</div>
+        </div>
+      </div>
+    </div>
+    <div class="chip chip-green" style="width:fit-content;">+2,420 synthetic minority</div>
+    <div class="text-[11px] text-muted">Has Account recall: 49% → 57%</div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ROC curve (approximated)
+const rocPts = [[0,0],[0.05,0.35],[0.10,0.52],[0.20,0.68],[0.30,0.78],[0.45,0.87],[0.60,0.92],[0.80,0.96],[1,1]];
+new Chart(document.getElementById('rocChart'), {
+  type:'line',
+  data:{
+    datasets:[
+      { label:'Random Forest (AUC=0.780)', data:rocPts.map(p=>({x:p[0],y:p[1]})), borderColor:'#026b56', borderWidth:2.5, fill:true, backgroundColor:'rgba(2,107,86,.08)', pointRadius:0, tension:.4 },
+      { label:'Random Baseline', data:[{x:0,y:0},{x:1,y:1}], borderColor:'#dae5dc', borderWidth:1.5, borderDash:[5,5], pointRadius:0 }
+    ]
+  },
+  options:{ scales:{ x:{title:{display:true,text:'FPR',font:{size:11}},min:0,max:1,grid:{color:'#f5f5f5'}}, y:{title:{display:true,text:'TPR',font:{size:11}},min:0,max:1,grid:{color:'#f5f5f5'}} }, plugins:{legend:{labels:{font:{size:10},boxWidth:12}}} }
+});
+
+// Precision / Recall / F1
+new Chart(document.getElementById('prBar'), {
+  type:'bar',
+  data:{
+    labels:['No Account','Has Account'],
+    datasets:[
+      { label:'Precision', data:[0.84,0.56], backgroundColor:'#002217', borderRadius:4 },
+      { label:'Recall',    data:[0.87,0.49], backgroundColor:'#026b56', borderRadius:4 },
+      { label:'F1',        data:[0.85,0.52], backgroundColor:'#a9cfbc', borderRadius:4 },
+    ]
+  },
+  options:{ plugins:{legend:{labels:{font:{size:10},boxWidth:12}}}, scales:{ x:{grid:{display:false}}, y:{max:1,grid:{color:'#f5f5f5'},ticks:{callback:v=>v.toFixed(1)}} } }
+});
+
+// Baseline vs SMOTE
+new Chart(document.getElementById('smoteBar'), {
+  type:'bar',
+  data:{
+    labels:['Accuracy','ROC-AUC','No Acct Precision','Has Acct Precision','No Acct Recall','Has Acct Recall'],
+    datasets:[
+      { label:'Baseline', data:[0.78,0.780,0.84,0.56,0.87,0.49], backgroundColor:'#002217', borderRadius:4 },
+      { label:'SMOTE',    data:[0.74,0.778,0.85,0.49,0.80,0.57], backgroundColor:'#026b56', borderRadius:4 },
+    ]
+  },
+  options:{
+    plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},
+    scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{max:1,grid:{color:'#f5f5f5'},ticks:{callback:v=>v.toFixed(1)}} }
+  }
+});
+</script>
+{% endblock %}

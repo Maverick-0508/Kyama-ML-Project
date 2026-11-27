@@ -1,0 +1,158 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "fairness" %}
+
+{% block title %}Fairness{% endblock %}
+{% block page_title %}Fairness Audit{% endblock %}
+{% block page_sub %}Demographic Parity · Equal Opportunity Metrics{% endblock %}
+
+{% block content %}
+
+<!-- KPI Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Gender Gap</div>
+    <div class="stat-num text-5xl text-amber">13pp</div>
+    <div class="chip chip-amber" style="width:fit-content;">Detection rate</div>
+  </div>
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Location Gap</div>
+    <div class="stat-num text-5xl text-amber">20pp</div>
+    <div class="chip chip-amber" style="width:fit-content;">Urban vs Rural</div>
+  </div>
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Female Recall</div>
+    <div class="stat-num text-5xl text-teal">41%</div>
+    <div class="chip chip-muted" style="width:fit-content;">n=709</div>
+  </div>
+  <div class="card flex flex-col justify-between" style="min-height:110px;">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Male Recall</div>
+    <div class="stat-num text-5xl text-forest">54%</div>
+    <div class="chip chip-green" style="width:fit-content;">n=505</div>
+  </div>
+</div>
+
+<!-- Bento -->
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- Gender parity (5 cols) -->
+  <div class="card col-span-12 md:col-span-5 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Protected Attribute</div>
+    <div class="font-display font-bold text-forest text-base mb-4">Account Detection by Gender</div>
+    <canvas id="genderChart" style="max-height:220px;"></canvas>
+  </div>
+
+  <!-- Location parity (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Geographic Parity</div>
+    <div class="font-display font-bold text-forest text-base mb-4">Account Detection by Location</div>
+    <canvas id="locationChart" style="max-height:220px;"></canvas>
+  </div>
+
+  <!-- Disparity visual (3 cols) -->
+  <div class="card-dark col-span-12 md:col-span-3 flex flex-col gap-4">
+    <div class="text-xs font-semibold text-mint/60 uppercase tracking-wider">Parity Gaps</div>
+
+    <div>
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-mint">Gender Gap</span><span class="text-amber font-bold">13 pp</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:4px;height:8px;">
+        <div style="width:52%;background:#ffb958;border-radius:4px;height:8px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex justify-between text-xs mb-1">
+        <span class="text-mint">Location Gap</span><span class="text-amber font-bold">20 pp</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border-radius:4px;height:8px;">
+        <div style="width:80%;background:#ffb958;border-radius:4px;height:8px;"></div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:rgba(255,255,255,0.08)"></div>
+    <div class="text-xs text-mint/50">SMOTE partially corrects class imbalance but geographic proxy bias persists.</div>
+    <div class="chip chip-amber" style="width:fit-content;">Equalized Odds target</div>
+  </div>
+
+  <!-- SMOTE fairness improvement (8 cols) -->
+  <div class="card col-span-12 md:col-span-8">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Improvement</div>
+    <div class="font-display font-bold text-forest text-base mb-4">Recall Before vs After SMOTE</div>
+    <canvas id="smoteFairChart" style="max-height:200px;"></canvas>
+  </div>
+
+  <!-- Summary mini card (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col gap-3 justify-center">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider">Key Finding</div>
+    <div class="font-display font-bold text-forest text-sm">Rural women face the highest exclusion probability from the model.</div>
+    <div class="text-xs text-muted">The model mirrors historical financial exclusion patterns in the training data.</div>
+    <div class="flex gap-2 flex-wrap mt-1">
+      <span class="chip chip-amber">Rural 36.8%</span>
+      <span class="chip chip-green">Urban 57.0%</span>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Gender chart
+new Chart(document.getElementById('genderChart'), {
+  type:'bar',
+  data:{
+    labels:['Female','Male'],
+    datasets:[
+      { label:'Detection Rate (Recall %)', data:[41.4,54.4], backgroundColor:['#a9cfbc','#002217'], borderRadius:8, borderSkipped:false }
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{max:70,ticks:{callback:v=>v+'%'},grid:{color:'#f5f5f5'}},
+      y:{grid:{display:false}}
+    }
+  }
+});
+
+// Location chart
+new Chart(document.getElementById('locationChart'), {
+  type:'bar',
+  data:{
+    labels:['Rural','Urban'],
+    datasets:[
+      { label:'Detection Rate (Recall %)', data:[36.8,57.0], backgroundColor:['#dae5dc','#026b56'], borderRadius:8, borderSkipped:false }
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{max:70,ticks:{callback:v=>v+'%'},grid:{color:'#f5f5f5'}},
+      y:{grid:{display:false}}
+    }
+  }
+});
+
+// SMOTE fairness
+new Chart(document.getElementById('smoteFairChart'), {
+  type:'bar',
+  data:{
+    labels:['Female','Male','Rural','Urban'],
+    datasets:[
+      { label:'Baseline Recall %', data:[41.4,54.4,36.8,57.0], backgroundColor:'#a9cfbc', borderRadius:4 },
+      { label:'SMOTE Recall %',    data:[46.2,56.1,42.3,59.5], backgroundColor:'#026b56', borderRadius:4 },
+    ]
+  },
+  options:{
+    plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},
+    scales:{
+      x:{grid:{display:false}},
+      y:{max:70,ticks:{callback:v=>v+'%'},grid:{color:'#f5f5f5'}}
+    }
+  }
+});
+</script>
+{% endblock %}

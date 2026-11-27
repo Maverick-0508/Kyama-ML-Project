@@ -1,0 +1,121 @@
+﻿﻿{% extends "base.html" %}
+{% set active = "about" %}
+
+{% block title %}About{% endblock %}
+{% block page_title %}About KYAMA{% endblock %}
+{% block page_sub %}Research Context · Methodology · Stack{% endblock %}
+
+{% block content %}
+
+<!-- Hero bento row -->
+<div class="grid grid-cols-12 gap-4 mb-4">
+
+  <!-- Project summary (8 cols) -->
+  <div class="card-dark col-span-12 md:col-span-8 flex flex-col gap-4">
+    <div class="flex items-center gap-3">
+      <div style="width:40px;height:40px;border-radius:10px;background:#026b56;display:flex;align-items:center;justify-content:center;">
+        <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
+          <path d="M4 3v14" stroke="#a9cfbc" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M4 10l8-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M4 10l8 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="15" cy="10" r="2.5" fill="#ffb958"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-display font-bold text-white text-lg">Project KYAMA</div>
+        <div class="text-mint/60 text-xs">Kenya Financial Inclusion · ML Monograph</div>
+      </div>
+    </div>
+    <p class="text-mint/70 text-sm leading-relaxed max-w-2xl">
+      An exploratory ML study investigating demographic and occupational predictors of formal bank account ownership among informal workers in Kenya, using the FinAccess household survey dataset.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <span class="chip chip-green">FinAccess Wave IV</span>
+      <span class="chip chip-amber">N = 6,068 Households</span>
+      <span class="chip chip-muted" style="background:rgba(255,255,255,.1);color:#a9cfbc;">47 Counties</span>
+      <span class="chip chip-muted" style="background:rgba(255,255,255,.1);color:#a9cfbc;">2018–2021</span>
+    </div>
+  </div>
+
+  <!-- Disclaimer (4 cols) -->
+  <div class="card col-span-12 md:col-span-4 flex flex-col gap-3 justify-center" style="border:2px solid #ffb958;">
+    <div class="chip chip-amber" style="width:fit-content;">Research Demo</div>
+    <div class="font-display font-bold text-forest text-sm">Not for lending or credit decisions.</div>
+    <div class="text-xs text-muted">This is an educational demonstration. No real personal data is processed. Predictions are for academic analysis only.</div>
+  </div>
+
+</div>
+
+<!-- Pipeline + Stack Bento -->
+<div class="grid grid-cols-12 gap-4">
+
+  <!-- Pipeline steps (8 cols) -->
+  <div class="card col-span-12 md:col-span-8">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-4">ML Pipeline</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+      <div class="rounded-xl p-4 flex flex-col gap-2" style="background:#f1fcf3;border:1px solid #dae5dc;">
+        <div class="text-2xl">📂</div>
+        <div class="font-display font-bold text-forest text-sm">1. Data</div>
+        <div class="text-xs text-muted">Load Train/Test CSVs · Filter Kenya · Drop IDs</div>
+      </div>
+
+      <div class="rounded-xl p-4 flex flex-col gap-2" style="background:#f1fcf3;border:1px solid #dae5dc;">
+        <div class="text-2xl">🔢</div>
+        <div class="font-display font-bold text-forest text-sm">2. Encode</div>
+        <div class="text-xs text-muted">LabelEncoder on 8 categorical columns</div>
+      </div>
+
+      <div class="rounded-xl p-4 flex flex-col gap-2" style="background:#f1fcf3;border:1px solid #dae5dc;">
+        <div class="text-2xl">🔵</div>
+        <div class="font-display font-bold text-forest text-sm">3. Cluster</div>
+        <div class="text-xs text-muted">K-Means k=3 · StandardScaler · 5 features</div>
+      </div>
+
+      <div class="rounded-xl p-4 flex flex-col gap-2" style="background:#002217;border:1px solid #002217;">
+        <div class="text-2xl">🌲</div>
+        <div class="font-display font-bold text-white text-sm">4. Classify</div>
+        <div class="text-xs text-mint/60">Random Forest · 100 trees · SMOTE balance</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tech stack (4 cols) -->
+  <div class="card col-span-12 md:col-span-4">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-4">Tech Stack</div>
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="text-xl">🐍</div>
+        <div><div class="text-sm font-semibold text-forest">Python 3.11</div><div class="text-xs text-muted">scikit-learn · pandas · imbalanced-learn</div></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-xl">🌐</div>
+        <div><div class="text-sm font-semibold text-forest">Flask 3</div><div class="text-xs text-muted">Web server · REST /predict API</div></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-xl">📊</div>
+        <div><div class="text-sm font-semibold text-forest">Chart.js 4</div><div class="text-xs text-muted">Live interactive charts</div></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-xl">🎨</div>
+        <div><div class="text-sm font-semibold text-forest">Tailwind CSS</div><div class="text-xs text-muted">Bento grid UI · Google Stitch design</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model metrics summary (12 cols) -->
+  <div class="card col-span-12">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wider mb-4">Model Summary</div>
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+      <div class="text-center"><div class="stat-num text-3xl text-forest">6,068</div><div class="text-xs text-muted mt-1">Training rows</div></div>
+      <div class="text-center"><div class="stat-num text-3xl text-teal">11</div><div class="text-xs text-muted mt-1">Features</div></div>
+      <div class="text-center"><div class="stat-num text-3xl text-forest">100</div><div class="text-xs text-muted mt-1">Trees</div></div>
+      <div class="text-center"><div class="stat-num text-3xl text-teal">0.780</div><div class="text-xs text-muted mt-1">ROC-AUC</div></div>
+      <div class="text-center"><div class="stat-num text-3xl text-forest">78%</div><div class="text-xs text-muted mt-1">Accuracy</div></div>
+      <div class="text-center"><div class="stat-num text-3xl text-amber">3</div><div class="text-xs text-muted mt-1">Clusters</div></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
